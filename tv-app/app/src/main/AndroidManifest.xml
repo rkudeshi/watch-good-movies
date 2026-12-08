@@ -46,12 +46,13 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- home screen posters open oscarswatch://film/<id> -->
+            <!-- home screen posters open watchgoodmovies://film/<id>; the old app hands its saved films over with watchgoodmovies://import -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="oscarswatch" android:host="film" />
+                <data android:scheme="watchgoodmovies" android:host="film" />
+                <data android:scheme="watchgoodmovies" android:host="import" />
             </intent-filter>
         </activity>
 

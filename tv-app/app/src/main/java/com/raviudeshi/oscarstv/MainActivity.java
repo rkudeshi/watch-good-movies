@@ -68,7 +68,8 @@ public class MainActivity extends Activity {
         setContentView(web);
         hideBars();
         pendingFilm = filmFrom(getIntent());
-        web.loadUrl(SITE);
+        String imp = importFrom(getIntent());
+        web.loadUrl(imp != null ? SITE + "#import=" + imp : SITE);
         web.requestFocus();
 
         ChannelSync.schedule(this);
@@ -109,16 +110,25 @@ public class MainActivity extends Activity {
         if (i == null) return null;
         if (i.getStringExtra("film") != null) return i.getStringExtra("film");
         Uri d = i.getData();
-        if (d != null && "oscarswatch".equals(d.getScheme())) {
+        if (d != null && "watchgoodmovies".equals(d.getScheme()) && "film".equals(d.getHost())) {
             String p = d.getPath();
             return p == null ? null : Uri.decode(p.replaceFirst("^/", ""));
         }
         return null;
     }
 
+    /** Saved films (My list, ratings, settings) handed over by the old Oscars Watch app, as the page's #import= text. */
+    static String importFrom(Intent i) {
+        if (i == null) return null;
+        String v = i.getStringExtra("import");
+        return v != null && v.matches("[A-Za-z0-9_-]+") ? v : null;
+    }
+
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        String imp = importFrom(intent);
+        if (imp != null) { pageReady = false; web.loadUrl(SITE + "?moved=" + System.currentTimeMillis() + "#import=" + imp); }
         String f = filmFrom(intent);
         if (f != null) {
             if (pageReady) openFilm(f); else pendingFilm = f;
@@ -235,6 +245,10 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean isApp() { return true; }
+
+        /** 2 = the Watch Good Movies app (the old Oscars Watch app has no version). */
+        @JavascriptInterface
+        public int appVersion() { return 2; }
 
         /** The Refresh button: drop the cached page and load the newest one from the site. */
         @JavascriptInterface

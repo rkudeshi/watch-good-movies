@@ -66,6 +66,8 @@ final class ChannelSync {
             JSONArray films = d.getJSONArray("films");
             Map<String, JSONObject> byId = new HashMap<>();
             for (int i = 0; i < films.length(); i++) byId.put(films.getJSONObject(i).optString("id"), films.getJSONObject(i));
+            JSONArray more = d.optJSONArray("more");   // popular and leaving-soon films live here
+            if (more != null) for (int i = 0; i < more.length(); i++) byId.put(more.getJSONObject(i).optString("id"), more.getJSONObject(i));
             JSONArray rows = d.optJSONArray("channels");
             if (rows == null) rows = oldRows(d, films);
             Set<String> shown = new HashSet<>(), keys = new HashSet<>();

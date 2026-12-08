@@ -8,7 +8,7 @@ android {
     namespace = "com.raviudeshi.oscarstv"
     compileSdk = 34
     defaultConfig {
-        applicationId = "com.raviudeshi.oscarstv"
+        applicationId = "com.raviudeshi.watchgoodmovies"   // its own app, so it installs beside the old Oscars Watch app and can take its saved films (2026-12-07)
         minSdk = 26          // home screen channels need Android 8 (the 2017 Shield runs 9 or 11)
         targetSdk = 34
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()

@@ -2302,7 +2302,29 @@ function welcome() {   // a small hello over the app, so the app itself stays in
   POP.welcome = true; POP.wi = 0;
 }
 function welFocus() { document.querySelectorAll("[data-wel]").forEach((b, i) => b.classList.toggle("focus", i === POP.wi)); }
-function welGo(svc) { closePop(); if (svc) openServices(); }
+function welGo(svc) { if (POP.move) return moveGo(!svc); closePop(); if (svc) openServices(); }
+// The old Oscars Watch app on a TV: offer to hand everything saved here to the new Watch Good Movies app, which
+// installs beside it (its own name and icon), then the old one can go (Ravi, 2026-12-07)
+const OLD_APP = !!APP && typeof APP.appVersion !== "function";
+function moveOffer(note) {
+  openPop(`<div class="wel-c"><div class="brand wel-brand">${WORDMARK}</div>
+    <div class="wel-tag">${note || "There's a new Watch Good Movies app for this TV, with its own name and icon. Move your list, ratings and settings to it?"}</div>
+    <ul class="wel-ul"><li><i>1</i><span>Install it: in <b>Downloader</b>, go to <b>movies.raviudeshi.com/app.apk</b></span></li>
+    <li><i>2</i><span>Come back here and choose <b>Move my movies</b></span></li><li><i>3</i><span>Then uninstall this old app</span></li></ul>
+    <div class="wel-btns"><button class="act focus" data-wel="start">Move my movies</button><button class="act" data-wel="svc">Not now</button></div></div>`);
+  $("popBox").classList.add("welbox"); POP.welcome = true; POP.move = true; POP.wi = 0;
+}
+function moveGo(go) {
+  POP.move = false; closePop(); if (!go) return;
+  const data = {};
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^otv-[a-z0-9]+$/.test(k) && k !== "otv-moved") data[k] = localStorage.getItem(k); }
+  const bytes = new TextEncoder().encode(JSON.stringify(data)); let b = "";
+  for (let i = 0; i < bytes.length; i += 8192) b += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+  const enc = btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  let ok = false;
+  try { ok = APP.open("none", `intent://import#Intent;scheme=watchgoodmovies;package=com.raviudeshi.watchgoodmovies;S.import=${enc};end`, ""); } catch (e) {}
+  if (!ok) setTimeout(() => moveOffer("The new app isn't on this TV yet. Install it first, then choose Move my movies."), 300);
+}
 function openFull() { const f = S.detail; if (!f || !f.desc) return;
   openPop(`<div class="pop-t">${esc(f.title)}</div><div class="pop-x">${esc(f.desc)}</div>${castBlock(f, true)}<div class="pop-h">${document.body.classList.contains("ptr") ? "Tap outside to close" : "Press Back to close"}</div>`); }
 // Trailer: with more than one video, choose from trailers, teasers and featurettes (Ravi, 2026-12-05)
@@ -2631,7 +2653,8 @@ fetch(DATA_URL, { cache: "no-cache" }).then(r => r.json()).then(d => {
   const back = +new URLSearchParams(location.search).get("old");   // back from an older version: straight to the list
   PAGE_OTHERS = othersHere(); document.body.classList.toggle("others", PAGE_OTHERS);
   // no Settings on first open any more (Ravi, 2026-12-05): straight into the app, with a welcome the first time
-  if (!want && !back && !store.get("welcome1", 0)) welcome();
+  if (OLD_APP && !want) setTimeout(moveOffer, 600);
+  else if (!want && !back && !store.get("welcome1", 0)) welcome();
   if (back) { openServices(); S.oldOpen = true; S.svcFocus = D.services.length + 5 + svcU() + back; renderServices(); setTimeout(() => { const fb = $("svcBox").querySelector(".focus"); if (fb) fb.scrollIntoView({ block: "center" }); }, 50); }
   if (APP && APP.ready) APP.ready();
 }).catch(() => { $("loading").textContent = "Couldn't load the films. Check the internet connection and try again."; });
