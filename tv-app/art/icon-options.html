@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App icon options</title>
+<meta name="claude:search" content="Options for an Android TV app banner and icon for Watch Good Movies: the words stacked one per line in a pink, coral and gold gradient with a play-button mark, on dark backgrounds. Each option is shown at home-screen size and larger.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Manrope:wght@400;600;800&display=swap">
+<style>
+/* VOICE work, a quick pick. IDEA a TV home screen row of app banners. PICTURE the banners themselves.
+   COLOUR the app's near-black with the Ember gradient. TYPE the app's lettering + Manrope. LAYOUT one card per option */
+:root{color-scheme:dark;--bg:#0b0a0e;--ink:#f3f0f6;--mut:#a59fae;--gold:#f0c15a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.lead{color:var(--mut);margin:0 0 24px;max-width:70ch}
+.row{display:flex;gap:14px;overflow-x:auto;padding:18px;border-radius:14px;background:#1b1a20;margin-bottom:28px}
+.row .ban{flex:none;width:240px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.opt{background:#141218;border-radius:14px;padding:18px;box-shadow:0 0 0 1px #26232c}
+.opt h2{margin:0 0 4px;font-size:19px}.opt p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.big{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ban{aspect-ratio:16/9;width:min(100%,400px);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ico{width:96px;height:96px;border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.ban svg,.ico svg{display:block;width:100%;height:100%}
+.tag{display:inline-block;margin-left:6px;font-size:13px;font-weight:800;color:#141217;background:var(--gold);border-radius:99px;padding:1px 9px;vertical-align:2px}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="band">
+<h1>App icon options</h1>
+<p class="lead">On Android TV the app shows as a wide banner in the apps row; the square icon shows in settings and app lists. The strip below shows all four banners at about the size they appear on the TV.</p>
+<div class="row" id="strip"></div>
+<div class="grid" id="opts"></div>
+</div>
+<script>{
+const G=`<linearGradient id="emb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff5f95"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffc95e"/></linearGradient>
+<linearGradient id="embd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5f95"/><stop offset=".5" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffc95e"/></linearGradient>
+<radialGradient id="glow" cx=".3" cy=".35" r=".8"><stop offset="0" stop-color="#3a1a2e"/><stop offset=".6" stop-color="#140e16"/><stop offset="1" stop-color="#0b0a0e"/></radialGradient>
+<radialGradient id="glow2" cx=".75" cy=".2" r=".9"><stop offset="0" stop-color="#4a2316"/><stop offset=".55" stop-color="#170f12"/><stop offset="1" stop-color="#0b0a0e"/></radialGradient>`;
+const F=`font-family="Bricolage Grotesque, system-ui, sans-serif" font-weight="800" letter-spacing="-1"`;
+const words=(x,y,s,lh,fill,anchor="start")=>["Watch","Good","Movies"].map((w,i)=>`<text x="${x}" y="${y+i*lh}" font-size="${s}" ${F} fill="${fill}" text-anchor="${anchor}">${w}</text>`).join("");
+const frame=(x,y,w,stroke,tri,fillFrame)=>{const h=w*15/19,r=w*.17;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fillFrame||"none"}" stroke="${stroke}" stroke-width="${w*.095}"/><path d="M${x+w*.4} ${y+h*.27}v${h*.46}l${w*.3} ${-h*.23}z" fill="${tri}"/>`};
+const O=[
+ {k:"A",n:"Glowing frame",d:"Frame drawn in the gradient, gold play button, words stacked beside it on a warm dark glow.",rec:1,
+  ban:`<rect width="320" height="180" fill="url(#glow)"/>${frame(30,58,78,"url(#embd)","#ffc95e")}${words(128,60,34,38,"url(#emb)")}`,
+  ico:`<rect width="192" height="192" fill="url(#glow)"/>${frame(40,52,112,"url(#embd)","#ffc95e")}`},
+ {k:"B",n:"Solid gradient tile",d:"The play tile filled with the gradient and a dark play button; bold and easy to spot across the room.",
+  ban:`<rect width="320" height="180" fill="#0d0b10"/>${frame(30,60,76,"url(#embd)","#16101a","url(#embd)")}${words(126,60,34,38,"url(#emb)")}`,
+  ico:`<rect width="192" height="192" fill="url(#embd)"/>${frame(46,56,100,"#16101a","#16101a")}`},
+ {k:"C",n:"Words only, centred",d:"Just the three words, big and centred, with a small gradient play mark above. Most like a movie title card.",
+  ban:`<rect width="320" height="180" fill="url(#glow2)"/>${frame(146,14,28,"url(#embd)","#ffc95e")}${words(160,72,38,40,"url(#emb)","middle")}`,
+  ico:`<rect width="192" height="192" fill="url(#glow2)"/>${frame(80,22,32,"url(#embd)","#ffc95e")}${words(96,90,34,36,"url(#emb)","middle")}`},
+ {k:"D",n:"Gradient background",d:"The whole banner in the gradient, words and play frame in near-black. Loudest of the four.",
+  ban:`<rect width="320" height="180" fill="url(#embd)"/>${frame(30,58,78,"#16101a","#16101a")}${words(128,60,34,38,"#16101a")}`,
+  ico:`<rect width="192" height="192" fill="url(#embd)"/>${frame(40,52,112,"#16101a","#16101a")}`}];
+const svg=(vb,body)=>`<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg"><defs>${G}</defs>${body}</svg>`;
+document.getElementById("strip").innerHTML=O.map(o=>`<div class="ban">${svg("0 0 320 180",o.ban)}</div>`).join("");
+document.getElementById("opts").innerHTML=O.map(o=>`<div class="opt"><h2>${o.k}. ${o.n}${o.rec?'<span class="tag">My pick</span>':""}</h2><p>${o.d}</p><div class="big"><div class="ban">${svg("0 0 320 180",o.ban)}</div><div class="ico">${svg("0 0 192 192",o.ico)}</div></div></div>`).join("");
+}</script>
+</body></html>
