@@ -1,0 +1,39 @@
+name: Website
+
+# Publishes site/ to GitHub Pages at https://movies.raviudeshi.com, with the latest Android TV app as app.apk.
+# The films themselves are not built here: the page reads them from https://oscars.raviudeshi.com/tv/tv.json,
+# which rkudeshi/oscars-watch rebuilds every day. So this only needs to run when the page or the app changes.
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the TV app download (movies.raviudeshi.com/app.apk)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download app -p watch-good-movies.apk -O site/app.apk || echo "no app release yet"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
