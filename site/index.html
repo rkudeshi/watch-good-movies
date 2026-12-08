@@ -1137,6 +1137,27 @@ const SHORT = {"Best Picture":"Picture","Best Director":"Director","Best Actress
 const ORD = y => { const n = y - 1928, s = ["th","st","nd","rd"], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); };
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const $ = id => document.getElementById(id);
+// Coming over from the old address (oscars.raviudeshi.com/tv/): that page sends what was saved there (My list,
+// ratings, settings) in the link, and it's kept here. Lists and ratings are merged with anything already saved
+// here; other settings only fill in what's missing (Ravi, 2026-12-07).
+let IMPORTED = 0;
+(function () {
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/); if (!m) return;
+  try {
+    const b = atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), data = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0))));
+    const MERGE = ["otv-list", "otv-hide", "otv-qrno", "otv-qrlog", "otv-rate"];
+    for (const [k, v] of Object.entries(data)) {
+      if (!/^otv-[a-z0-9]+$/.test(k) || typeof v !== "string") continue;
+      const cur = localStorage.getItem(k);
+      if (cur == null) { localStorage.setItem(k, v); IMPORTED++; continue; }
+      if (!MERGE.includes(k)) continue;
+      const a = JSON.parse(cur), o = JSON.parse(v);
+      if (Array.isArray(a) && Array.isArray(o)) { const seen = new Set(a.map(x => JSON.stringify(x))); localStorage.setItem(k, JSON.stringify([...a, ...o.filter(x => !seen.has(JSON.stringify(x)))])); IMPORTED++; }
+      else if (a && o && typeof a === "object" && typeof o === "object") { localStorage.setItem(k, JSON.stringify({ ...o, ...a })); IMPORTED++; }
+    }
+  } catch (e) {}
+  history.replaceState(null, "", location.pathname + location.search);
+})();
 const store = { get(k, d) { try { const v = localStorage.getItem("otv-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
                 set(k, v) { try { localStorage.setItem("otv-" + k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -2153,7 +2174,7 @@ const DATA_URL = "https://oscars.raviudeshi.com/tv/tv.json";
 // older looks still live on the Oscars site
 const OLD_BASE = "https://oscars.raviudeshi.com/tv/";
 const OLD = [["1 · First version", "v1/"], ["2 · Cast photos", "v2/"], ["3 · Service logos", "v3/"], ["4 · One row at a time", "v4/"],
-  ["5 · Years and ratings", "v5/"], ["6 · Smoother scrolling", "v6/"], ["7 · Bigger posters", "v7/"], ["8 · Rows peeking", "v8/"], ["9 · Full-screen artwork", "v9/"], ["10 · More movies, top bar", "v10/"]];
+  ["5 · Years and ratings", "v5/"], ["6 · Smoother scrolling", "v6/"], ["7 · Bigger posters", "v7/"], ["8 · Rows peeking", "v8/"], ["9 · Full-screen artwork", "v9/"], ["10 · More movies, top bar", "v10/"], ["11 · Last one on the Oscars site", "v11/"]];
 const CLIPS = { on: store.get("clips", true), t: 0, t2: 0, t3: 0, film: null, log: [] };
 const clipLog = x => { CLIPS.log.push(x); if (CLIPS.log.length > 8) CLIPS.log.shift(); };
 function clipStart(f) {
@@ -2605,6 +2626,7 @@ fetch(DATA_URL, { cache: "no-cache" }).then(r => r.json()).then(d => {
   $("loading").remove();
   buildRows(); tellApp();
   if (!APP) setPtr(true);
+  if (IMPORTED) setTimeout(() => toast("Your list and ratings came over from the old address"), 800);
   const want = new URLSearchParams(location.search).get("film"); if (want) tvOpenFilm(want);
   const back = +new URLSearchParams(location.search).get("old");   // back from an older version: straight to the list
   PAGE_OTHERS = othersHere(); document.body.classList.toggle("others", PAGE_OTHERS);
